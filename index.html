@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asterdex Pro — Institutional-Grade Perpetual DEX</title>
+<meta name="description" content="Asterdex Pro: purpose-built L1 derivatives exchange. 50ms finality, 100K TPS, 483 symbols, non-custodial, ZK privacy. Built for power traders.">
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --bg-primary: #070b14;
+  --bg-secondary: #0b1120;
+  --surface: #0f172a;
+  --surface-hover: #1e293b;
+  --surface-border: rgba(59, 130, 246, 0.12);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-blue: #3b82f6;
+  --accent-blue-dim: rgba(59, 130, 246, 0.08);
+  --accent-blue-glow: rgba(59, 130, 246, 0.2);
+  --accent-sky: #0ea5e9;
+  --accent-teal: #14b8a6;
+  --accent-slate: #475569;
+  --gradient-hero: linear-gradient(135deg, #070b14 0%, #0b1a2e 40%, #0a1628 70%, #070b14 100%);
+  --gradient-card: linear-gradient(135deg, #0f172a, #0d1525);
+  --gradient-accent: linear-gradient(135deg, #3b82f6, #0ea5e9);
+  --gradient-accent-hover: linear-gradient(135deg, #60a5fa, #38bdf8);
+  --gradient-dark: linear-gradient(135deg, #0f172a, #1e293b);
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── Animations ── */
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.12), 0 0 40px rgba(59, 130, 246, 0.04); }
+  50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.25), 0 0 60px rgba(59, 130, 246, 0.08); }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes count-up {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── Grid Background ── */
+.grid-bg {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(59, 130, 246, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.025) 1px, transparent 1px);
+  background-size: 72px 72px;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+}
+
+/* ── Navigation ── */
+header {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 14px 24px;
+  transition: all 0.4s ease;
+}
+header.scrolled {
+  background: rgba(7, 11, 20, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(59, 130, 246, 0.06);
+  padding: 10px 24px;
+}
+.navbar {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 1.2rem; font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--gradient-accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  color: #fff;
+}
+.logo-sub {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--accent-blue);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-left: -4px;
+}
+.nav-links { display: flex; align-items: center; gap: 28px; }
+.nav-links a {
+  color: var(--text-secondary); text-decoration: none;
+  font-size: 0.85rem; font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text-primary); }
+.nav-cta {
+  background: var(--gradient-accent);
+  color: #fff !important;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+  transition: all 0.2s !important;
+}
+.nav-cta:hover {
+  background: var(--gradient-accent-hover) !important;
+  transform: translateY(-1px);
+}
+.mobile-toggle {
+  display: none;
+  flex-direction: column; gap: 5px;
+  cursor: pointer; background: none; border: none; padding: 4px;
+}
+.mobile-toggle span {
+  display: block; width: 24px; height: 2.5px;
+  background: var(--text-primary); border-radius: 2px;
+  transition: all 0.3s;
+}
+
+/* ── Hero ── */
+.hero {
+  min-height: 100vh;
+  background: var(--gradient-hero);
+  background-size: 200% 200%;
+  animation: gradient-shift 25s ease infinite;
+  display: flex; align-items: center;
+  padding: 120px 24px 80px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 60%, rgba(59, 130, 246, 0.07) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 30%, rgba(14, 165, 233, 0.04) 0%, transparent 40%);
+  pointer-events: none;
+}
+.hero-content {
+  max-width: 1200px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 60px;
+  align-items: center;
+  position: relative; z-index: 1;
+}
+.hero-left { animation: slide-up 0.8s ease-out; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent-blue-dim);
+  border: 1px solid var(--surface-border);
+  padding: 5px 12px; border-radius: 6px;
+  font-size: 0.7rem; font-weight: 600;
+  color: var(--accent-blue);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+.hero h1 .highlight {
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  max-width: 520px;
+  margin-bottom: 32px;
+  line-height: 1.7;
+}
+.hero-cta-group {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--gradient-accent);
+  color: #fff;
+  padding: 14px 30px;
+  border-radius: 8px;
+  font-weight: 600; font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.3s;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+.btn-primary:hover {
+  background: var(--gradient-accent-hover);
+  transform: translateY(-2px);
+  animation: none;
+  box-shadow: 0 8px 30px rgba(59, 130, 246, 0.25);
+}
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  padding: 14px 30px;
+  border-radius: 8px;
+  font-weight: 600; font-size: 0.95rem;
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: all 0.3s;
+}
+.btn-secondary:hover {
+  border-color: rgba(59, 130, 246, 0.3);
+  background: rgba(59, 130, 246, 0.05);
+}
+.btn-arrow { transition: transform 0.2s; display: inline-block; }
+.btn-primary:hover .btn-arrow { transform: translateX(4px); }
+
+.hero-specs {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  animation: slide-up 0.8s ease-out 0.15s both;
+}
+.hero-spec {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  transition: all 0.3s;
+}
+.hero-spec:hover { background: var(--surface-hover); }
+.hero-spec-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+.hero-spec-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--accent-sky);
+}
+
+/* ── Ticker Bar ── */
+.ticker-bar {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
+  padding: 16px 0;
+  overflow: hidden;
+}
+.ticker-track {
+  display: flex; gap: 48px;
+  animation: ticker-scroll 40s linear infinite;
+  width: max-content;
+}
+.ticker-track:hover { animation-play-state: paused; }
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.ticker-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.ticker-item strong { color: var(--text-primary); }
+.ticker-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--accent-blue);
+  opacity: 0.5;
+}
+
+/* ── Comparison Section ── */
+.comparison-section {
+  padding: 100px 24px;
+  background: var(--bg-primary);
+  position: relative;
+}
+.section-label {
+  text-align: center;
+  font-size: 0.75rem;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--accent-blue);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.section-title {
+  text-align: center;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 800;
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+}
+.section-sub {
+  text-align: center;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto 48px;
+  font-size: 1rem;
+}
+.comp-table-wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+}
+.comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.comp-table thead th {
+  padding: 16px 20px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--surface-border);
+}
+.comp-table thead th:first-child { padding-left: 24px; }
+.comp-table thead th:last-child { text-align: right; padding-right: 24px; }
+.comp-table tbody td {
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.02);
+  color: var(--text-secondary);
+}
+.comp-table tbody tr:last-child td { border-bottom: none; }
+.comp-table tbody td:first-child { font-weight: 600; color: var(--text-primary); padding-left: 24px; }
+.comp-table tbody td:last-child { text-align: right; padding-right: 24px; font-weight: 600; }
+.comp-table tbody tr:hover td { background: rgba(255,255,255,0.01); }
+.comp-table tbody .win td:last-child { color: var(--accent-teal); }
+.comp-table tbody .lose td:last-child { color: var(--text-muted); }
+.comp-table tbody .emph td {
+  background: var(--accent-blue-dim) !important;
+  color: var(--text-primary) !important;
+}
+.comp-table tbody .emph td:last-child { color: var(--accent-blue) !important; }
+
+/* ── Fee Tiers ── */
+.fee-section {
+  padding: 100px 24px;
+  background: var(--bg-secondary);
+}
+.fee-grid {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.fee-card {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  transition: all 0.3s;
+  position: relative;
+}
+.fee-card:hover {
+  background: var(--surface-hover);
+  border-color: rgba(59, 130, 246, 0.25);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+.fee-card.featured {
+  border-color: rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.06), rgba(14, 165, 233, 0.03));
+}
+.fee-card.featured::after {
+  content: 'Most Traders';
+  position: absolute; top: -10px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--gradient-accent);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 12px;
+  border-radius: 4px;
+}
+.fee-tier {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.fee-volume {
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+.fee-rate {
+  font-size: 0.9rem;
+  color: var(--accent-sky);
+  font-weight: 600;
+  font-family: var(--font-mono);
+  margin-bottom: 2px;
+}
+.fee-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+.fee-line {
+  width: 100%; height: 1px;
+  background: var(--surface-border);
+  margin: 10px 0;
+}
+.fee-maker {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.fee-maker strong { color: var(--accent-blue); }
+.fee-card.featured .fee-volume,
+.fee-card.featured .fee-rate { color: var(--accent-blue); }
+
+/* ── Features ── */
+.features-section {
+  padding: 100px 24px;
+  background: var(--bg-primary);
+}
+.features-grid {
+  max-width: 1100px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  padding: 28px;
+  transition: all 0.3s;
+}
+.feature-card:hover {
+  background: var(--surface-hover);
+  transform: translateY(-3px);
+  border-color: rgba(59, 130, 246, 0.2);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+}
+.feature-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  margin-bottom: 14px;
+  background: var(--accent-blue-dim);
+  border: 1px solid var(--surface-border);
+}
+.feature-card h3 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.feature-card p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ── Partners ── */
+.partners-section {
+  padding: 70px 24px;
+  background: var(--bg-secondary);
+  text-align: center;
+}
+.partners-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+}
+.partners-grid {
+  display: flex; justify-content: center;
+  flex-wrap: wrap; gap: 36px 48px;
+  max-width: 960px; margin: 0 auto;
+}
+.partner-item {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  opacity: 0.55;
+  transition: all 0.3s;
+}
+.partner-item:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+.partner-logo {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  transition: all 0.3s;
+  padding: 8px;
+}
+.partner-item:hover .partner-logo {
+  border-color: rgba(59, 130, 246, 0.25);
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.08);
+}
+.partner-logo img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+}
+.partner-name {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ── CTA ── */
+.cta-section {
+  padding: 100px 24px;
+  background: var(--gradient-hero);
+  background-size: 200% 200%;
+  animation: gradient-shift 30s ease infinite;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+.cta-content {
+  max-width: 620px;
+  margin: 0 auto;
+  position: relative; z-index: 1;
+}
+.cta-content h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+}
+.cta-content p {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  margin-bottom: 32px;
+}
+.cta-code-box {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  padding: 14px 24px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cta-code-box:hover {
+  border-color: var(--accent-blue);
+  background: var(--surface-hover);
+}
+.cta-code-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.cta-code {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--accent-blue);
+  letter-spacing: 0.06em;
+}
+.cta-code-copy {
+  font-size: 0.7rem;
+  color: var(--accent-blue);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cta-code-box:hover .cta-code-copy { opacity: 1; }
+.cta-code-box.copied .cta-code-copy { opacity: 1; }
+.cta-btn-big {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--gradient-accent);
+  color: #fff;
+  padding: 16px 40px;
+  border-radius: 10px;
+  font-weight: 700; font-size: 1.05rem;
+  text-decoration: none;
+  transition: all 0.3s;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+.cta-btn-big:hover {
+  background: var(--gradient-accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(59, 130, 246, 0.25);
+  animation: none;
+}
+
+/* ── Footer ── */
+footer {
+  background: var(--bg-primary);
+  border-top: 1px solid rgba(255,255,255,0.02);
+  padding: 28px 24px;
+  text-align: center;
+}
+footer p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  opacity: 0;
+  transition: all 0.4s;
+  z-index: 9999;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: var(--accent-blue); }
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .fee-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .hero-content {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .hero-specs { order: -1; }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  header { padding: 12px 16px; }
+  header.scrolled { padding: 10px 16px; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    background: rgba(7, 11, 20, 0.97);
+    backdrop-filter: blur(20px);
+    padding: 20px 24px;
+    flex-direction: column;
+    gap: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .nav-links.open { display: flex; }
+  .mobile-toggle { display: flex; }
+  .hero { padding: 100px 16px 60px; }
+  .hero h1 { font-size: clamp(1.8rem, 7vw, 2.5rem); }
+  .features-grid { grid-template-columns: 1fr; }
+  .fee-grid { grid-template-columns: 1fr; }
+  .comp-table { font-size: 0.8rem; }
+  .comp-table thead th, .comp-table tbody td { padding: 10px 14px; }
+  .comp-table thead th:first-child, .comp-table tbody td:first-child { padding-left: 16px; }
+  .comp-table thead th:last-child, .comp-table tbody td:last-child { padding-right: 16px; }
+  .partners-grid { gap: 20px 24px; }
+}
+
+@media (max-width: 480px) {
+  .hero-cta-group { flex-direction: column; }
+  .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+  .hero-specs { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <nav class="navbar">
+    <a href="#" class="logo">
+      <span class="logo-icon">◆</span>
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span>Asterdex</span>
+          <span class="logo-sub">Pro</span>
+        </div>
+      </div>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#comparison">Compare</a>
+      <a href="#fees">Fee Tiers</a>
+      <a href="#features">Features</a>
+      <a href="https://www.asterdex.com/en/referral/4EFA9b" class="nav-cta" target="_blank" rel="noopener">Pro Access →</a>
+    </div>
+    <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-badge">◆ Asterdex Pro — Referral Code: 4EFA9b</div>
+      <h1>The Perp DEX Built for <span class="highlight">Power Traders.</span></h1>
+      <p class="hero-sub">
+        Institutional-grade derivatives infrastructure on a purpose-built L1. 50ms block times,
+        100,000 TPS, zero gas. Non-custodial, ZK-encrypted, and backed by the deepest
+        liquidity in DeFi.
+      </p>
+      <div class="hero-cta-group">
+        <a href="https://www.asterdex.com/en/referral/4EFA9b" class="btn-primary" target="_blank" rel="noopener">
+          Activate Pro Access
+          <span class="btn-arrow">→</span>
+        </a>
+        <a href="#comparison" class="btn-secondary">
+          See the Numbers
+          <span class="btn-arrow">↓</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-specs">
+      <div class="hero-spec">
+        <div class="hero-spec-label">Block Time</div>
+        <div class="hero-spec-value">50ms</div>
+      </div>
+      <div class="hero-spec">
+        <div class="hero-spec-label">Throughput</div>
+        <div class="hero-spec-value">100K TPS</div>
+      </div>
+      <div class="hero-spec">
+        <div class="hero-spec-label">Total Volume</div>
+        <div class="hero-spec-value">$4.72T</div>
+      </div>
+      <div class="hero-spec">
+        <div class="hero-spec-label">Open Interest</div>
+        <div class="hero-spec-value">$1.87B</div>
+      </div>
+      <div class="hero-spec">
+        <div class="hero-spec-label">Trading Symbols</div>
+        <div class="hero-spec-value">483</div>
+      </div>
+      <div class="hero-spec">
+        <div class="hero-spec-label">TVL</div>
+        <div class="hero-spec-value">$1.46B</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TICKER BAR ═══ -->
+<div class="ticker-bar">
+  <div class="ticker-track" id="tickerTrack">
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>50ms</strong> block times</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>100,000</strong> TPS</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>Zero</strong> gas fees</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>$4.72T</strong> cumulative volume</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>483</strong> trading symbols</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>100x</strong> max leverage</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>ZK</strong> encrypted orders</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>Multi-chain</strong> deposits</span>
+
+    <!-- Duplicate for seamless scroll -->
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>50ms</strong> block times</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>100,000</strong> TPS</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>Zero</span> gas fees</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>$4.72T</strong> cumulative volume</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>483</strong> trading symbols</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>100x</strong> max leverage</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>ZK</strong> encrypted orders</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> <strong>Multi-chain</strong> deposits</span>
+  </div>
+</div>
+
+<!-- ═══ COMPARISON ═══ -->
+<section class="comparison-section" id="comparison">
+  <div class="grid-bg"></div>
+  <p class="section-label">⚖️ Head-to-Head</p>
+  <h2 class="section-title">Asterdex vs. The Competition</h2>
+  <p class="section-sub">Raw specs. No fluff. See how Asterdex stacks up against every major venue.</p>
+  <div class="comp-table-wrap fade-in">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Binance</th>
+          <th>dYdX</th>
+          <th>GMX</th>
+          <th>Hyperliquid</th>
+          <th>Asterdex</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Custody</td>
+          <td>CEX</td>
+          <td>Non-custodial</td>
+          <td>Non-custodial</td>
+          <td>Non-custodial</td>
+          <td class="win">Non-custodial</td>
+        </tr>
+        <tr>
+          <td>Max Leverage</td>
+          <td>100x</td>
+          <td>20x</td>
+          <td>50x</td>
+          <td>50x</td>
+          <td class="win">100x</td>
+        </tr>
+        <tr>
+          <td>Taker Fee</td>
+          <td>~0.055%</td>
+          <td>~0.05%</td>
+          <td>~0.07%</td>
+          <td>~0.035%</td>
+          <td class="win">~0.03%</td>
+        </tr>
+        <tr>
+          <td>Maker Fee</td>
+          <td>~0.02%</td>
+          <td>~0.02%</td>
+          <td>~0.04%</td>
+          <td>~0.01%</td>
+          <td class="win">~0.01%</td>
+        </tr>
+        <tr>
+          <td>Block Time</td>
+          <td>Instant (CEX)</td>
+          <td>~1s</td>
+          <td>~1s</td>
+          <td>~1s</td>
+          <td class="win">50ms</td>
+        </tr>
+        <tr>
+          <td>Throughput</td>
+          <td>1.4M TPS (CEX)</td>
+          <td>2,000 TPS</td>
+          <td>500 TPS</td>
+          <td>20,000 TPS</td>
+          <td class="win">100,000 TPS</td>
+        </tr>
+        <tr>
+          <td>Trading Symbols</td>
+          <td>200+ perps</td>
+          <td>40+</td>
+          <td>20+</td>
+          <td>150+</td>
+          <td class="win">483</td>
+        </tr>
+        <tr>
+          <td>US Stock Perps</td>
+          <td class="lose">✗</td>
+          <td class="lose">✗</td>
+          <td class="lose">✗</td>
+          <td class="lose">✗</td>
+          <td class="win">✓ Up to 100x</td>
+        </tr>
+        <tr>
+          <td>ZK Privacy</td>
+          <td class="lose">✗</td>
+          <td class="lose">✗</td>
+          <td class="lose">✗</td>
+          <td class="lose">✗</td>
+          <td class="win">✓ Stealth</td>
+        </tr>
+        <tr>
+          <td>Multi-Chain</td>
+          <td>Single chain</td>
+          <td>StarkNet</td>
+          <td>Arbitrum</td>
+          <td>HyperEVM</td>
+          <td class="win">BNB + 4 chains</td>
+        </tr>
+        <tr class="emph">
+          <td>Pro Code</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td><strong>4EFA9b</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ FEE TIERS ═══ -->
+<section class="fee-section" id="fees">
+  <div class="grid-bg"></div>
+  <p class="section-label">📊 Fee Schedule</p>
+  <h2 class="section-title">Volume-Based Tiers</h2>
+  <p class="section-sub">The more you trade, the less you pay. Maker fees drop to near zero at the highest tier.</p>
+  <div class="fee-grid fade-in">
+    <div class="fee-card">
+      <div class="fee-tier">Tier 1 — Starter</div>
+      <div class="fee-volume">&lt; $100K</div>
+      <div class="fee-rate">0.030%</div>
+      <div class="fee-label">Taker Fee</div>
+      <div class="fee-line"></div>
+      <div class="fee-maker"><strong>0.010%</strong> Maker</div>
+    </div>
+    <div class="fee-card featured">
+      <div class="fee-tier">Tier 2 — Pro</div>
+      <div class="fee-volume">$100K – $1M</div>
+      <div class="fee-rate">0.025%</div>
+      <div class="fee-label">Taker Fee</div>
+      <div class="fee-line"></div>
+      <div class="fee-maker"><strong>0.008%</strong> Maker</div>
+    </div>
+    <div class="fee-card">
+      <div class="fee-tier">Tier 3 — Elite</div>
+      <div class="fee-volume">$1M – $10M</div>
+      <div class="fee-rate">0.020%</div>
+      <div class="fee-label">Taker Fee</div>
+      <div class="fee-line"></div>
+      <div class="fee-maker"><strong>0.005%</strong> Maker</div>
+    </div>
+    <div class="fee-card">
+      <div class="fee-tier">Tier 4 — Institution</div>
+      <div class="fee-volume">$10M+</div>
+      <div class="fee-rate">0.015%</div>
+      <div class="fee-label">Taker Fee</div>
+      <div class="fee-line"></div>
+      <div class="fee-maker"><strong>0.003%</strong> Maker</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="features-section" id="features">
+  <p class="section-label">⚡ Pro-Grade Infrastructure</p>
+  <h2 class="section-title">Engineered for the Edge</h2>
+  <p class="section-sub">Every millisecond counts. Asterdex's purpose-built L1 delivers performance CEXs can't match and DEXs can't touch.</p>
+  <div class="features-grid">
+    <div class="feature-card fade-in">
+      <div class="feature-icon">⚡</div>
+      <h3>50ms Block Times</h3>
+      <p>Purpose-built Aster Chain L1 with PoSA consensus engineered exclusively for derivatives execution. Sub-second finality on every trade.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">🌐</div>
+      <h3>100,000 TPS</h3>
+      <p>Zero-gas throughput that scales with your volume. No mempool congestion, no priority gas auctions, no frontrunning.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">🔐</div>
+      <h3>Non-Custodial</h3>
+      <p>Full self-custody with validator-signed settlements in ~30 seconds. No one can freeze, seize, or censor your positions.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">🕵️</div>
+      <h3>ZK-Encrypted Orders</h3>
+      <p>Every order generates a fresh stealth address. Your strategy, position size, and entries are ZK-verifiable but invisible to everyone except you.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">📊</div>
+      <h3>483 Trading Symbols</h3>
+      <p>Crypto perps, US stocks, forex, commodities, and prediction markets — all from a single account with cross-margin.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">🔄</div>
+      <h3>Multi-Chain Unified Account</h3>
+      <p>Deposit and trade from BNB Chain, Arbitrum, Ethereum, and Solana. No bridging, no wrapping, no friction.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">💰</div>
+      <h3>Volume Fee Discounts</h3>
+      <p>Maker fees drop to as low as 0.003% at institutional tiers. The more you trade, the more your costs approach zero.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">📱</div>
+      <h3>Mobile Native</h3>
+      <p>Full-featured mobile app with the same depth as desktop. Monitor positions, set alerts, and execute from anywhere.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">🎁</div>
+      <h3>Referral Airdrop</h3>
+      <p>Sign up with code <strong>4EFA9b</strong> during onboarding to unlock the invite airdrop. Early access = maximum allocation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PARTNERS ═══ -->
+<section class="partners-section">
+  <p class="partners-label">Trusted by the Ecosystem</p>
+  <div class="partners-grid">
+    <a href="https://www.yzilabs.io" class="partner-item" target="_blank" rel="noopener">
+      <span class="partner-logo"><img src="https://icons.llama.fi/yzi-labs.jpg" alt="YZi Labs" loading="lazy" width="32" height="32"></span>
+      <span class="partner-name">YZi Labs</span>
+    </a>
+    <a href="https://www.pendle.finance" class="partner-item" target="_blank" rel="noopener">
+      <span class="partner-logo"><img src="https://icons.llama.fi/pendle.jpg" alt="Pendle" loading="lazy" width="32" height="32"></span>
+      <span class="partner-name">Pendle</span>
+    </a>
+    <a href="https://lista.org" class="partner-item" target="_blank" rel="noopener">
+      <span class="partner-logo"><img src="https://icons.llama.fi/listadao.jpg" alt="ListaDAO" loading="lazy" width="32" height="32"></span>
+      <span class="partner-name">ListaDAO</span>
+    </a>
+    <a href="https://kernelsei.com" class="partner-item" target="_blank" rel="noopener">
+      <span class="partner-logo"><img src="https://icons.llama.fi/kernel.jpg" alt="Kernel" loading="lazy" width="32" height="32"></span>
+      <span class="partner-name">Kernel</span>
+    </a>
+    <a href="https://venus.io" class="partner-item" target="_blank" rel="noopener">
+      <span class="partner-logo"><img src="https://icons.llama.fi/venus.jpg" alt="Venus" loading="lazy" width="32" height="32"></span>
+      <span class="partner-name">Venus</span>
+    </a>
+    <a href="https://yieldnest.finance" class="partner-item" target="_blank" rel="noopener">
+      <span class="partner-logo"><img src="https://icons.llama.fi/yieldnest.jpg" alt="YieldNest" loading="lazy" width="32" height="32"></span>
+      <span class="partner-name">YieldNest</span>
+    </a>
+    <a href="https://pancakeswap.finance" class="partner-item" target="_blank" rel="noopener">
+      <span class="partner-logo"><img src="https://icons.llama.fi/pancakeswap.jpg" alt="PancakeSwap" loading="lazy" width="32" height="32"></span>
+      <span class="partner-name">PancakeSwap</span>
+    </a>
+    <a href="https://hyperbot.ai" class="partner-item" target="_blank" rel="noopener">
+      <span class="partner-logo"><img src="https://icons.llama.fi/hyperbot.jpg" alt="Hyperbot" loading="lazy" width="32" height="32"></span>
+      <span class="partner-name">Hyperbot</span>
+    </a>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section class="cta-section">
+  <div class="cta-content">
+    <p class="section-label" style="margin-bottom:6px;">🚀 Ready to Trade at Pro Level?</p>
+    <h2>Activate Your Pro Access</h2>
+    <p>Sign up with the exclusive referral code and unlock the invite airdrop. Zero KYC. Full custody. Institutional speed.</p>
+    <div class="cta-code-box" id="codeBox">
+      <span class="cta-code-label">Referral Code</span>
+      <span class="cta-code">4EFA9b</span>
+      <span class="cta-code-copy">Click to copy</span>
+    </div>
+    <br>
+    <a href="https://www.asterdex.com/en/referral/4EFA9b" class="cta-btn-big" target="_blank" rel="noopener">
+      Launch Asterdex with Code 4EFA9b
+      <span class="btn-arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <p>© 2026 Asterdex Pro · Referral Landing Page · Code: 4EFA9b</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Navigation ──
+const header = document.getElementById('header');
+const mobileToggle = document.getElementById('mobileToggle');
+const navLinks = document.getElementById('navLinks');
+
+mobileToggle.addEventListener('click', () => { navLinks.classList.toggle('open'); });
+
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 80);
+}, { passive: true });
+
+navLinks.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => navLinks.classList.remove('open'));
+});
+
+// ── Intersection Observer ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ── Copy Code ──
+const codeBox = document.getElementById('codeBox');
+const toast = document.getElementById('toast');
+
+codeBox.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText('4EFA9b');
+    codeBox.classList.add('copied');
+    showToast('✅ Referral code 4EFA9b copied!', 'success');
+    setTimeout(() => codeBox.classList.remove('copied'), 2000);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = '4EFA9b';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✅ Referral code 4EFA9b copied!', 'success');
+  }
+});
+
+function showToast(msg, type) {
+  toast.textContent = msg;
+  toast.className = 'toast ' + type + ' show';
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+</script>
+
+</body>
+</html>
